@@ -81,6 +81,14 @@ class HubklubAdapterBase(ABC):
         """Search customer by phone, ID, name, or email."""
         return None
 
+    def find_customer_by_email(self, email: str) -> Optional[CustomerProfile]:
+        """Search customer by exact email address (case-insensitive)."""
+        return None
+
+    def find_customer_by_phone(self, phone: str) -> Optional[CustomerProfile]:
+        """Search customer by normalized phone number."""
+        return None
+
     def register_customer(
         self,
         first_name: str,

@@ -86,3 +86,73 @@ def test_demo_checkout_flow(client):
     # Cart should now be empty after checkout
     cart_res = client.get("/api/v1/cart", headers=headers)
     assert len(cart_res.json()["items"]) == 0
+
+
+def test_admin_orders_visibility_and_status_update(client):
+    headers = {"X-Customer-Id": "cust_demo"}
+
+    # 1. Place a mobile app order via cart + demo checkout
+    add_res = client.post(
+        "/api/v1/cart/items",
+        json={"product_id": "prod_1", "variant_id": "var_1_m", "quantity": 1},
+        headers=headers,
+    )
+    assert add_res.status_code == 200
+
+    checkout_res = client.post(
+        "/api/v1/checkout/demo",
+        json={
+            "customer_id": "cust_demo",
+            "shipping_address": {
+                "full_name": "Aarav Patel",
+                "phone": "+91 98250 12345",
+                "street": "14 Alkapuri Chambers, R.C. Dutt Road",
+                "city": "Vadodara",
+                "state": "Gujarat",
+                "pincode": "390007",
+                "country": "India",
+            },
+            "points_to_redeem": 0,
+            "idempotency_key": "chk_admin_orders_vis_01",
+        },
+        headers=headers,
+    )
+    assert checkout_res.status_code == 200
+    created_order = checkout_res.json()
+    order_id = created_order["id"]
+    order_number = created_order["order_number"]
+
+    # 2. Verify order is visible on owner/admin orders endpoint
+    admin_res = client.get("/api/v1/admin/orders?channel=online")
+    assert admin_res.status_code == 200
+    admin_data = admin_res.json()
+    assert admin_data["summary"]["online_orders_count"] >= 1
+    matching = [o for o in admin_data["orders"] if o["order_number"] == order_number]
+    assert len(matching) == 1
+    owner_order = matching[0]
+    assert owner_order["channel"] == "online"
+    assert owner_order["customer_name"] == "Aarav Patel"
+    assert owner_order["shipping_address"]["city"] == "Vadodara"
+    assert len(owner_order["items"]) == 1
+
+    # 3. Update fulfillment status from owner portal
+    patch_res = client.patch(
+        f"/api/v1/admin/orders/{order_id}/status",
+        json={"status": "Shipped"},
+    )
+    assert patch_res.status_code == 200
+    assert patch_res.json()["status"] == "Shipped"
+
+    # 4. Confirm customer order list reflects updated status
+    cust_orders_res = client.get("/api/v1/orders", headers=headers)
+    assert cust_orders_res.status_code == 200
+    cust_matching = [o for o in cust_orders_res.json() if o["id"] == order_id]
+    assert len(cust_matching) == 1
+    assert cust_matching[0]["status"] == "Shipped"
+
+    # 5. Reject invalid status value
+    invalid_res = client.patch(
+        f"/api/v1/admin/orders/{order_id}/status",
+        json={"status": "UnknownStatus"},
+    )
+    assert invalid_res.status_code == 400

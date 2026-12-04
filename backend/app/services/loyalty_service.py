@@ -24,6 +24,12 @@ class LoyaltyService:
     def find_customer(self, query: str) -> Optional[CustomerProfile]:
         return self.adapter.find_customer(query)
 
+    def find_customer_by_email(self, email: str) -> Optional[CustomerProfile]:
+        return self.adapter.find_customer_by_email(email)
+
+    def find_customer_by_phone(self, phone: str) -> Optional[CustomerProfile]:
+        return self.adapter.find_customer_by_phone(phone)
+
     def get_membership(self, customer_id: str) -> HubklubMembershipStatus:
         return self.adapter.get_membership_status(customer_id)
 

@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 from app.config import settings
 from app.services.loyalty_service import loyalty_service
 from app.api.v1.staff import StaffLoginRequest, StaffSession, staff_login
@@ -136,6 +137,152 @@ def get_reconciliation_report():
             },
         ],
     }
+
+ALLOWED_ORDER_STATUSES = ["Confirmed", "Packed", "Shipped", "Delivered", "Cancelled"]
+
+
+class OrderStatusUpdateRequest(BaseModel):
+    status: str
+
+
+@router.get("/admin/orders")
+def get_admin_orders(
+    channel: Optional[str] = None,
+    status: Optional[str] = None,
+    search: Optional[str] = None,
+):
+    """Fetch all mobile app and in-store orders for the shop owner/staff portal."""
+    db = SessionLocal()
+    try:
+        all_orders = db.query(DBOrder).order_by(DBOrder.created_at.desc()).all()
+        customers = {c.id: c for c in db.query(DBCustomer).all()}
+
+        online_orders_count = 0
+        in_store_orders_count = 0
+        online_revenue_inr = 0.0
+        pending_online_orders = 0
+
+        enriched_orders = []
+        for o in all_orders:
+            cust = customers.get(o.customer_id)
+            addr = o.shipping_address if isinstance(o.shipping_address, dict) else {}
+            ch = o.channel or "online"
+            st = o.status or "Confirmed"
+            total_amt = float(o.total_amount or 0.0)
+
+            if ch == "online":
+                online_orders_count += 1
+                if st != "Cancelled":
+                    online_revenue_inr += total_amt
+                if st in ("Confirmed", "Packed", "Shipped"):
+                    pending_online_orders += 1
+            elif ch == "in_store_pos":
+                in_store_orders_count += 1
+
+            cust_name = (
+                f"{cust.first_name} {cust.last_name or ''}".strip()
+                if cust
+                else (addr.get("full_name") or "Customer")
+            )
+            cust_phone = cust.phone if cust else (addr.get("phone") or "")
+            cust_email = cust.email if cust else ""
+            cust_tier = (cust.tier or "Classic") if cust else "Classic"
+            items_list = o.items if isinstance(o.items, list) else []
+
+            enriched_orders.append({
+                "id": o.id,
+                "order_number": o.order_number,
+                "customer_id": o.customer_id,
+                "customer_name": cust_name,
+                "customer_phone": cust_phone,
+                "customer_email": cust_email,
+                "customer_tier": cust_tier,
+                "channel": ch,
+                "status": st,
+                "payment_method": o.payment_method or "Online",
+                "items": items_list,
+                "subtotal": float(o.subtotal or 0.0),
+                "tax": float(o.tax or 0.0),
+                "shipping": float(o.shipping or 0.0),
+                "discount_amount": float(o.discount_amount or 0.0),
+                "points_redeemed": int(o.points_redeemed or 0),
+                "points_earned_estimated": int(o.points_earned_estimated or 0),
+                "total_amount": total_amt,
+                "shipping_address": addr,
+                "created_at": o.created_at.isoformat() if o.created_at else "",
+            })
+
+        filtered_orders = enriched_orders
+        if channel and channel.lower() != "all":
+            ch_filter = channel.strip().lower()
+            filtered_orders = [o for o in filtered_orders if (o["channel"] or "").lower() == ch_filter]
+
+        if status and status.lower() != "all":
+            st_filter = status.strip().lower()
+            filtered_orders = [o for o in filtered_orders if (o["status"] or "").lower() == st_filter]
+
+        if search and search.strip():
+            q = search.strip().lower()
+            filtered_orders = [
+                o for o in filtered_orders
+                if q in (o["order_number"] or "").lower()
+                or q in (o["customer_name"] or "").lower()
+                or q in (o["customer_phone"] or "").lower()
+                or any(q in str(it.get("product_title", "")).lower() for it in o["items"] if isinstance(it, dict))
+            ]
+
+        return {
+            "orders": filtered_orders,
+            "summary": {
+                "total_orders": len(all_orders),
+                "online_orders_count": online_orders_count,
+                "in_store_orders_count": in_store_orders_count,
+                "online_revenue_inr": round(online_revenue_inr, 2),
+                "pending_online_orders": pending_online_orders,
+            },
+        }
+    finally:
+        db.close()
+
+
+@router.patch("/admin/orders/{order_id}/status")
+def update_admin_order_status(order_id: str, req: OrderStatusUpdateRequest):
+    """Update fulfillment status for a mobile app or store order."""
+    normalized_map = {s.lower(): s for s in ALLOWED_ORDER_STATUSES}
+    normalized_status = normalized_map.get(req.status.strip().lower())
+    if not normalized_status:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid status. Allowed: {', '.join(ALLOWED_ORDER_STATUSES)}",
+        )
+
+    db = SessionLocal()
+    try:
+        order = (
+            db.query(DBOrder)
+            .filter((DBOrder.id == order_id) | (DBOrder.order_number == order_id))
+            .first()
+        )
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found.")
+
+        order.status = normalized_status
+        db.commit()
+        return {
+            "success": True,
+            "id": order.id,
+            "order_number": order.order_number,
+            "status": order.status,
+            "message": f"Order {order.order_number} marked as {order.status}.",
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to update order status: {str(e)}")
+    finally:
+        db.close()
 
 @router.get("/rewards")
 def get_rewards():

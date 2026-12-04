@@ -112,6 +112,36 @@ class DBHubklubAdapter(HubklubAdapterBase):
         finally:
             db.close()
 
+    def find_customer_by_email(self, email: str) -> Optional[CustomerProfile]:
+        cleaned = email.strip().lower()
+        if not cleaned:
+            return None
+        db = SessionLocal()
+        try:
+            c = db.query(DBCustomer).filter(DBCustomer.email.ilike(cleaned)).first()
+            return self._convert_db_customer(c) if c else None
+        finally:
+            db.close()
+
+    def find_customer_by_phone(self, phone: str) -> Optional[CustomerProfile]:
+        cleaned = phone.strip()
+        if not cleaned:
+            return None
+        q_digits = "".join(ch for ch in cleaned if ch.isdigit())
+        db = SessionLocal()
+        try:
+            all_customers = db.query(DBCustomer).all()
+            for cust in all_customers:
+                if len(q_digits) >= 10:
+                    c_digits = "".join(ch for ch in (cust.phone or "") if ch.isdigit())
+                    if len(c_digits) >= 10 and c_digits[-10:] == q_digits[-10:]:
+                        return self._convert_db_customer(cust)
+                elif (cust.phone or "").strip() == cleaned:
+                    return self._convert_db_customer(cust)
+            return None
+        finally:
+            db.close()
+
     def calculate_estimated_points_for_purchase(self, purchase_amount: float) -> int:
         if purchase_amount <= 0:
             return 0

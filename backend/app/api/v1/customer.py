@@ -53,24 +53,36 @@ from app.models.schemas import CustomerRegisterRequest, CustomerLoginRequest
 @router.post("/register", response_model=CustomerProfile)
 @router.post("/customer/register", response_model=CustomerProfile)
 def register_customer(req: CustomerRegisterRequest):
-    """Register a new customer account."""
+    """Register a new customer account with strict email and phone uniqueness."""
     if not req.first_name.strip() or not req.last_name.strip():
         raise HTTPException(status_code=400, detail="First name and last name are required.")
-    if not req.email.strip() or "@" not in req.email:
-        raise HTTPException(status_code=400, detail="A valid email address is required.")
-    if not req.phone.strip():
-        raise HTTPException(status_code=400, detail="Phone number is required.")
 
-    # Check for existing account by email or phone
-    existing = loyalty_service.find_customer(req.email) or loyalty_service.find_customer(req.phone)
-    if existing:
-        return existing
+    email = req.email.strip().lower()
+    if not email or "@" not in email:
+        raise HTTPException(status_code=400, detail="A valid email address is required.")
+
+    phone = req.phone.strip()
+    phone_digits = "".join(c for c in phone if c.isdigit())
+    if len(phone_digits) < 10:
+        raise HTTPException(status_code=400, detail="Please enter a valid 10-digit mobile number.")
+
+    if loyalty_service.find_customer_by_email(email):
+        raise HTTPException(
+            status_code=409,
+            detail="An account with this email address is already registered. Please sign in instead.",
+        )
+
+    if loyalty_service.find_customer_by_phone(phone):
+        raise HTTPException(
+            status_code=409,
+            detail="An account with this mobile number is already registered. Please sign in instead.",
+        )
 
     return loyalty_service.register_customer(
         first_name=req.first_name,
         last_name=req.last_name,
-        email=req.email,
-        phone=req.phone,
+        email=email,
+        phone=phone,
         password=req.password,
     )
 

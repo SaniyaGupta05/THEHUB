@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from app.services.loyalty_service import loyalty_service
 from app.config import settings
 from app.db.models import DBStaffInvoice, DBStaffUser, DBCustomer, DBPointsTransaction, DBOrder
+from app.db.session import SessionLocal
 
 router = APIRouter(prefix="/staff", tags=["Store Staff & Billing Counter"])
 
@@ -414,11 +415,25 @@ def _format_display_phone(clean_digits: str) -> str:
 def send_customer_otp(req: SendOtpRequest):
     """
     Sends/generates a 6-digit OTP for customer verification at admin/billing counter.
-    In development/demo mode, returns mock_otp for instant cashier testing.
+    Rejects mobile numbers already registered to an existing customer.
     """
     clean_digits = _clean_phone(req.phone)
     if len(clean_digits) < 10:
         raise HTTPException(status_code=400, detail="Please enter a valid 10-digit mobile number.")
+
+    display_phone = _format_display_phone(clean_digits)
+
+    db = SessionLocal()
+    try:
+        for existing in db.query(DBCustomer).all():
+            if _clean_phone(existing.phone or "") == clean_digits:
+                existing_name = f"{existing.first_name} {existing.last_name or ''}".strip()
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Mobile number {display_phone} is already registered to {existing_name}. Please search for them on the POS counter instead.",
+                )
+    finally:
+        db.close()
 
     # Generate 6-digit OTP
     otp_code = f"{random.randint(100000, 999999)}"
@@ -429,8 +444,6 @@ def send_customer_otp(req: SendOtpRequest):
         "expires_at": expires_at,
         "name": req.name,
     }
-
-    display_phone = _format_display_phone(clean_digits)
 
     return {
         "success": True,
@@ -446,9 +459,12 @@ def send_customer_otp(req: SendOtpRequest):
 def create_customer_with_otp(req: CreateCustomerWithOtpRequest):
     """
     Verifies OTP and creates a permanent customer account in SQLite database (hubklub_app.db).
-    Assigns HUBKLUB membership number and awards 100 welcome bonus points.
+    Enforces unique mobile number and email across customers, assigns HUBKLUB membership number,
+    and awards 100 welcome bonus points.
     """
     clean_digits = _clean_phone(req.phone)
+    if len(clean_digits) < 10:
+        raise HTTPException(status_code=400, detail="Please enter a valid 10-digit mobile number.")
     display_phone = _format_display_phone(clean_digits)
     provided_otp = req.otp.strip()
 
@@ -470,33 +486,27 @@ def create_customer_with_otp(req: CreateCustomerWithOtpRequest):
     # Remove used OTP
     OTP_CACHE.pop(clean_digits, None)
 
-    # Check if customer already exists in database
+    email = req.email.strip().lower() if req.email and "@" in req.email else f"{clean_digits}@thehub.in"
+
+    # Check if customer already exists in database by phone or email
     db = SessionLocal()
     try:
-        # Search existing by phone
         all_custs = db.query(DBCustomer).all()
         for existing in all_custs:
             cust_phone_digits = _clean_phone(existing.phone or "")
             if cust_phone_digits == clean_digits:
                 existing_name = f"{existing.first_name} {existing.last_name or ''}".strip()
-                return {
-                    "success": True,
-                    "is_new": False,
-                    "message": f"Customer '{existing_name}' already exists in database.",
-                    "customer": {
-                        "id": existing.id,
-                        "name": existing_name,
-                        "first_name": existing.first_name,
-                        "last_name": existing.last_name or "",
-                        "phone": existing.phone,
-                        "email": existing.email,
-                        "is_member": existing.is_hubklub_member,
-                        "tier": existing.tier or "Classic",
-                        "membership_number": existing.membership_number or "Not Enrolled",
-                        "available_points": existing.available_points,
-                        "redemption_value_inr": existing.available_points * 1.0,
-                    },
-                }
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Mobile number {display_phone} is already registered to {existing_name}. Please look them up on the POS billing screen.",
+                )
+
+        existing_email = db.query(DBCustomer).filter(DBCustomer.email.ilike(email)).first()
+        if existing_email:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Email '{email}' is already registered to another customer. Please use a different email address.",
+            )
 
         # Create new customer in database with exact entered name (never default to 'Guest')
         entered_name = req.name.strip()
@@ -515,7 +525,6 @@ def create_customer_with_otp(req: CreateCustomerWithOtpRequest):
 
         cid = f"cust_{uuid.uuid4().hex[:8]}"
         mem_num = f"HK-{datetime.now(timezone.utc).year}-{uuid.uuid4().hex[:5].upper()}"
-        email = req.email.strip().lower() if req.email and "@" in req.email else f"{clean_digits}@thehub.in"
         welcome_pts = 100 if req.welcome_bonus else 0
         now = datetime.now(timezone.utc)
 
@@ -572,6 +581,9 @@ def create_customer_with_otp(req: CreateCustomerWithOtpRequest):
                 "redemption_value_inr": db_cust.available_points * 1.0,
             },
         }
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Failed to create customer: {str(e)}")

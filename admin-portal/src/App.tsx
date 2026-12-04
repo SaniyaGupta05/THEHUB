@@ -23,10 +23,12 @@ import {
   RefreshCw,
   ShoppingBag,
   UserPlus,
+  Package,
 } from "lucide-react";
 
 import { PosBillingCounter } from "./components/PosBillingCounter";
 import { CustomerEnrollment } from "./components/CustomerEnrollment";
+import { AdminOrders } from "./components/AdminOrders";
 
 // API Base URL (configurable via VITE_API_BASE_URL on Vercel/production)
 const isLocalEnv = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
@@ -62,7 +64,7 @@ export default function App() {
     return saved ? JSON.parse(saved) : null;
   });
 
-  const [activeTab, setActiveTab] = useState<"billing" | "counter" | "customers" | "rewards" | "integration" | "reconciliation">("billing");
+  const [activeTab, setActiveTab] = useState<"billing" | "orders" | "counter" | "customers" | "rewards" | "integration" | "reconciliation">("billing");
   const [preselectedPhone, setPreselectedPhone] = useState<string>("");
 
   // Login Form State
@@ -430,6 +432,14 @@ export default function App() {
             </button>
 
             <button
+              onClick={() => setActiveTab("orders")}
+              className={activeTab === "orders" ? "btn-gold-primary" : "btn-luxury-secondary"}
+              style={{ padding: "0.55rem 1.2rem", fontSize: "0.82rem", borderRadius: "9999px" }}
+            >
+              <Package size={15} /> Orders
+            </button>
+
+            <button
               onClick={() => setActiveTab("counter")}
               className={activeTab === "counter" ? "btn-gold-primary" : "btn-luxury-secondary"}
               style={{ padding: "0.55rem 1.2rem", fontSize: "0.82rem", borderRadius: "9999px" }}
@@ -500,6 +510,14 @@ export default function App() {
               if (phone) setPreselectedPhone(phone);
               setActiveTab("customers");
             }}
+          />
+        )}
+
+        {/* TAB 0.25: MOBILE APP & STORE ORDERS */}
+        {activeTab === "orders" && (
+          <AdminOrders
+            apiBase={API_BASE}
+            sessionToken={session.access_token}
           />
         )}
 

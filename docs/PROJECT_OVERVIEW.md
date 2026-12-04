@@ -1,10 +1,13 @@
 # THE HUB & HUBKLUB — Project Overview & Feature Guide (Including GO SILVER 2027–2028)
 
+**Official Brand & Store Website:** [https://thehub.in/](https://thehub.in/)  
+**Store Location:** Spentha Complex, Alkapuri, Vadodara, Gujarat  
+
 ---
 
 ## 1. What is this Project?
 
-**The HUB** is a premier luxury fashion and boutique retail brand located at Spentha Complex, Alkapuri, Vadodara, Gujarat.
+**The HUB** is a premier luxury fashion and boutique retail brand located at Spentha Complex, Alkapuri, Vadodara, Gujarat, operating online at [https://thehub.in/](https://thehub.in/).
 
 This project bridges the gap between **physical in-store retail shopping** and **digital customer engagement** through a unified omnichannel system consisting of two main parts:
 1. **The Customer Mobile Application (The HUB & HUBKLUB App)**: A luxury shopping, loyalty membership, and **GO SILVER (2027–2028)** celebration tracking application for customers on their smartphones.
@@ -21,10 +24,10 @@ This project solves that by making the **in-store billing counter** and the **cu
 
 ## 2. What We Provide in the Customer Mobile Application
 
-The mobile app is designed for the customer (Android & iOS). It gives them a complete boutique shopping experience, a personal loyalty wallet, a live tracker for the **GO SILVER 25th Year Celebration**, and a permanent digital archive of every bill and receipt.
+The mobile app is designed for patrons of **The HUB ([https://thehub.in/](https://thehub.in/))** on Android & iOS. It gives them a complete boutique shopping experience, a personal loyalty wallet, a live tracker for the **GO SILVER 25th Year Celebration**, and a permanent digital archive of every bill and receipt.
 
 ### A. Luxury Shopping Experience
-* **Curated Fashion Catalog**: Browse wedding, celebratory, and festive couture collections (Sherwanis, Kurta Sets, Bandhgalas, Tuxedos, Indo-Western, and Accessories).
+* **Curated Fashion Catalog**: Browse wedding, celebratory, and festive couture collections (Sherwanis, Kurta Sets, Bandhgalas, Tuxedos, Indo-Western, and Accessories) synced with [https://thehub.in/](https://thehub.in/).
 * **High-Definition Outfits & Zoom**: View garments with fabric descriptions, styling advice, and size selection.
 * **Shopping Bag & Fast Checkout**: Add items to bag, apply coupons, redeem loyalty points directly for cash discounts, and enter delivery addresses.
 * **Wishlist**: Save favorite looks for upcoming weddings, festivals, or store trials.
@@ -48,7 +51,7 @@ The mobile app is designed for the customer (Android & iOS). It gives them a com
   * Points are valid for **24 months (2 years)** from the date of earning, with expiry alerts for upcoming batches.
 
 ### C. GO SILVER (2027–2028) — 25th Year Celebration Tracker
-* Dedicated silver-themed milestone card inside the app showing the customer's progress toward The HUB's **25th Year Silver Jubilee Celebration (2028)** rewards.
+* Dedicated silver-themed milestone card inside the app showing customer progress toward The HUB's **25th Year Silver Jubilee Celebration (2028)** rewards.
 * Tracks accumulated purchases during the celebration window (**1st Jan 2027 to 1st Aug 2028**) and highlights unlocked rewards (Event Pass and Surprise Gifts).
 
 ### D. Digital Bills & Order History ("My Orders & Store Bills")
@@ -59,11 +62,11 @@ The mobile app is designed for the customer (Android & iOS). It gives them a com
 
 ## 3. GO SILVER (2027–2028) — 25th Year Silver Jubilee Celebration Scheme
 
-To celebrate **25 glorious years of The HUB in 2028**, the system includes a built-in milestone reward engine called **GO SILVER (2027–2028)**.
+To celebrate **25 glorious years of The HUB ([https://thehub.in/](https://thehub.in/)) in 2028**, the system includes a built-in milestone reward engine called **GO SILVER (2027–2028)**.
 
 * **Official Scheme Name**: The HUB GO SILVER 25th Year Celebration (2028)
 * **Active Scheme Window**: **1st January 2027 to 1st August 2028** *(Currently displayed as **Upcoming — Starts 1 Jan 2027**)*
-* **Qualification Basis**: Accumulated customer purchases across all invoices during the celebration window (1st Jan 2027 – 1st Aug 2028).
+* **Qualification Basis & Point Integrity**: Eligibility is calculated based on total accumulated purchases made by a customer during the official celebration window (**1st January 2027 to 1st August 2028**). Regular **HUBKLUB loyalty points remain completely unaffected**—members continue to earn and redeem points as usual, and all celebration rewards and surprise gifts are awarded as an **exclusive complimentary add-on**.
 
 ### GO SILVER Milestone Reward Tiers
 
@@ -92,7 +95,7 @@ The dashboard is designed for **store cashiers**, **sales staff**, and **store m
 * **Step 2 — Gross Bill Entry & Quick Presets**:
   * Enter the bill amount or tap quick preset buttons (₹1,500 to ₹25,000) and select payment mode (**UPI / Card**, **Cash**, or **Card Swipe**).
 * **Step 3 — One-Click HUBKLUB Points Redemption**:
-  * Cashier can apply preset point redemptions (₹500, ₹1,00, ₹2,000, or **Redeem Max**) where **1 Point = ₹1 instant discount**.
+  * Cashier can apply preset point redemptions (₹500, ₹1,000, ₹2,000, or **Redeem Max**) where **1 Point = ₹1 instant discount**.
 * **Automatic Single-Invoice Slab Calculation & Digital Invoicing**:
   * Automatically computes the 3%, 5%, or 6% points earned on the net payable amount.
   * Generates digital invoices with **The HUB** branding, GSTIN, Invoice Number, Tally Voucher Reference, Loyalty Statement, and **GO SILVER (2027–2028)** celebration progress synced directly to the customer's app.
@@ -108,33 +111,33 @@ The dashboard is designed for **store cashiers**, **sales staff**, and **store m
 ## 5. How Mobile App & POS Billing Counter Work Together
 
 ```
-                  CUSTOMER VISITS THE HUB VADODARA
-                             │
-                             ▼
+                  CUSTOMER VISITS THE HUB VADODARA (https://thehub.in/)
+                                         │
+                                         ▼
      1. Customer selects outfits at Spentha Counter (e.g., ₹25,000)
-                             │
-                             ▼
+                                         │
+                                         ▼
      2. Cashier enters customer's mobile number in the POS Billing Counter
         (or enrolls a new walk-in customer in 30 seconds via OTP)
-                             │
-                             ▼
+                                         │
+                                         ▼
      3. POS Counter immediately displays:
         • Available HUBKLUB Balance (e.g., 1,250 pts = ₹1,250 discount)
         • GO SILVER (2027–2028) Celebration Strip & Milestone Status
-                             │
-                             ▼
+                                         │
+                                         ▼
      4. Customer redeems 1,000 points:
         • Gross Bill Amount: ₹25,000
         • Points Redeemed: -₹1,000 (1,000 pts)
         • Net Payable: ₹24,000
         • Points Earned Today (5% slab for ₹20k–₹50k): +1,200 points
-                             │
-                             ▼
+                                         │
+                                         ▼
      5. Cashier completes checkout with UPI / Card:
         • Digital store invoice is created with Tally voucher sync
         • Loyalty Statement and GO SILVER status are updated
-                             │
-                             ▼
+                                         │
+                                         ▼
      6. Customer's Mobile App updates in real time:
         • Digital bill saved in "My Orders & Store Bills"
         • Points wallet updated with new balance
@@ -148,8 +151,8 @@ The dashboard is designed for **store cashiers**, **sales staff**, and **store m
 | Retail Area | For The Customer (Mobile App) | For The Store & Cashier (POS Dashboard) |
 | :--- | :--- | :--- |
 | **Loyalty Rewards** | **1 Point = ₹1 Rupee** (transparent 3%, 5%, and 6% slabs per invoice). | Automatic slab & points calculation; zero manual cashier math. |
-| **GO SILVER (2027–2028)** | Clear visibility into 25th Anniversary rewards (Event Pass and Surprise Gifts). | Built-in upsell tool at the counter driving repeat high-ticket visits. |
+| **GO SILVER (2027–2028)** | Live milestone tracker for Event Pass and Surprise Gifts (zero points deducted). | Built-in upsell tool at the counter driving repeat high-ticket visits. |
 | **Customer Onboarding** | Instant membership with digital card and welcome points on phone. | **Inline OTP Enrollment** at the POS counter converts walk-ins into members in seconds. |
-| **Store Bills** | Digital store bills archived permanently in the app. | Paperless digital records synced with official Tally sales voucher numbers. |
+| **Store Bills** | Digital store bills archived permanently in the mobile app. | Paperless digital records synced with official Tally sales voucher numbers. |
 | **Counter Speed** | Immediate cash discounts applied on the spot using mobile phone number. | Customer lookup takes under 2 seconds; faster counter billing. |
 | **Milestone Retention** | **20% Annual Bonus** when crossing ₹1,00,000 annual spend. | High repeat footfall and stronger customer lifetime value at Vadodara store. |

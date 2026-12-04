@@ -86,25 +86,51 @@ class MockHubklubAdapter(HubklubAdapterBase):
         if q in self._customers:
             return self._customers[q]
 
-        # 2. Match by phone digits (exact 10 digits required)
+        # 2. Match exact email or membership number
+        for c in self._customers.values():
+            if c.email and q == c.email.lower():
+                return c
+            if c.membership_number and q == c.membership_number.lower():
+                return c
+
+        # 3. Match by phone digits (exact 10 digits required)
         q_digits = "".join(ch for ch in q if ch.isdigit())
         if q_digits and len(q_digits) >= 10:
             for c in self._customers.values():
                 c_digits = "".join(ch for ch in (c.phone or "") if ch.isdigit())
-                if c_digits == q_digits or c_digits.endswith(q_digits[-10:]):
+                if len(c_digits) >= 10 and c_digits[-10:] == q_digits[-10:]:
                     return c
 
-        # 3. Match by name or exact email/membership (only if query is not a phone number)
+        # 4. Match by name (only if query is not a phone number)
         if not q_digits or len(q_digits) < 4:
             for c in self._customers.values():
                 full = f"{c.first_name} {c.last_name}".lower()
                 if q in full or q in c.first_name.lower() or q in c.last_name.lower():
                     return c
-                if c.email and q == c.email.lower():
-                    return c
-                if c.membership_number and q == c.membership_number.lower():
-                    return c
 
+        return None
+
+    def find_customer_by_email(self, email: str) -> Optional[CustomerProfile]:
+        cleaned = email.strip().lower()
+        if not cleaned:
+            return None
+        for c in self._customers.values():
+            if c.email and c.email.strip().lower() == cleaned:
+                return c
+        return None
+
+    def find_customer_by_phone(self, phone: str) -> Optional[CustomerProfile]:
+        cleaned = phone.strip()
+        if not cleaned:
+            return None
+        q_digits = "".join(ch for ch in cleaned if ch.isdigit())
+        for c in self._customers.values():
+            if len(q_digits) >= 10:
+                c_digits = "".join(ch for ch in (c.phone or "") if ch.isdigit())
+                if len(c_digits) >= 10 and c_digits[-10:] == q_digits[-10:]:
+                    return c
+            elif (c.phone or "").strip() == cleaned:
+                return c
         return None
 
     def calculate_estimated_points_for_purchase(self, purchase_amount: float) -> int:
