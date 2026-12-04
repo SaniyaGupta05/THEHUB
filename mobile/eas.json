@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 14.0.0"
+    "version": ">= 14.0.0",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
@@ -16,7 +17,15 @@
         "EXPO_PUBLIC_API_URL": "https://thehub-unce.onrender.com/api/v1"
       }
     },
-    "production": {}
+    "production": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://thehub-unce.onrender.com/api/v1"
+      }
+    }
   },
   "submit": {
     "production": {}

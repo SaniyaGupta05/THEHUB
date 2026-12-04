@@ -376,6 +376,32 @@ class ApiClient {
     return this.request<CustomerProfile>('/me');
   }
 
+  private assertUniqueLocalRegistration(email?: string, phone?: string) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const rawDigits = (phone || '').replace(/\D/g, '');
+    const phoneSuffix = rawDigits.length >= 10 ? rawDigits.slice(-10) : '';
+    const allProfiles = [...Array.from(this.customProfiles.values()), ...DATASET_PROFILES];
+
+    if (cleanEmail) {
+      const emailTaken = allProfiles.some(
+        (p) => (p.email || '').trim().toLowerCase() === cleanEmail
+      );
+      if (emailTaken) {
+        throw new Error('An account with this email address is already registered. Please sign in instead.');
+      }
+    }
+
+    if (phoneSuffix) {
+      const phoneTaken = allProfiles.some((p) => {
+        const pDigits = (p.phone || '').replace(/\D/g, '');
+        return pDigits.length >= 10 && pDigits.slice(-10) === phoneSuffix;
+      });
+      if (phoneTaken) {
+        throw new Error('An account with this mobile number is already registered. Please sign in instead.');
+      }
+    }
+  }
+
   async register(data: {
     first_name: string;
     last_name: string;
@@ -392,6 +418,10 @@ class ApiClient {
       this.customProfiles.set(res.id, res);
       return res;
     } catch (err: any) {
+      if (err?.status && err.status >= 400 && err.status < 500) {
+        throw err;
+      }
+      this.assertUniqueLocalRegistration(data.email, data.phone);
       console.warn(`[Registration Offline Fallback] Live backend error: ${err.message}, creating local session account`);
       const id = `cust_${Date.now().toString(36)}`;
       const profile: CustomerProfile = {
@@ -1149,12 +1179,15 @@ class ApiClient {
         body = options.body ? JSON.parse(options.body as string) : {};
       } catch {}
       const newId = `cust_${Date.now()}`;
+      const email = body.email || `${newId}@thehub.in`;
+      const phone = body.phone || '+91 98765 43210';
+      this.assertUniqueLocalRegistration(email, phone);
       const newCust: CustomerProfile = {
         id: newId,
         first_name: (body.first_name || 'Member').trim(),
         last_name: (body.last_name || '').trim(),
-        email: body.email || `${newId}@thehub.in`,
-        phone: body.phone || '+91 98765 43210',
+        email,
+        phone,
         member_since: new Date().toISOString(),
         is_hubklub_member: true,
         membership_number: `HK-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
